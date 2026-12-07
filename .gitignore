@@ -1,0 +1,11 @@
+node_modules/
+.expo/
+dist/
+android/
+ios/
+*.apk
+*.keystore
+*.jks
+credentials.json
+expo-env.d.ts
+meu-norte-backup-*

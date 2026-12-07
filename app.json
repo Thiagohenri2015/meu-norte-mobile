@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Meu Norte",
+    "slug": "meu-norte",
+    "scheme": "meunorte",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon-512.png",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "br.com.meunorte.app",
+      "versionCode": 1,
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/maskable-512.png",
+        "backgroundColor": "#4169E1"
+      }
+    },
+    "plugins": ["expo-router", "expo-sqlite"]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "meu-norte-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "deps": "npm install && npx expo install expo-router expo-sqlite expo-constants expo-linking expo-status-bar react react-native react-native-safe-area-context react-native-screens @react-native-async-storage/async-storage react-native-svg lucide-react-native && npx expo install jest-expo jest @types/jest @types/react @types/node typescript -- --save-dev",
+    "start": "expo start",
+    "android": "expo start --android",
+    "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "apk": "npx eas-cli@latest build --platform android --profile preview"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "testMatch": ["<rootDir>/tests/**/*.test.ts?(x)"]
+  },
+  "dependencies": {
+    "expo": "~58.0.0"
+  }
+}
