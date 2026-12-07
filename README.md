@@ -4,6 +4,10 @@ Organização pessoal e espiritual para Android. Os dados ficam em SQLite no apa
 
 **Estado:** Fase 1 (fundação). Plano completo em [docs/PLANEJAMENTO.md](docs/PLANEJAMENTO.md); relatório em [docs/FASE-1.md](docs/FASE-1.md).
 
+## Telas
+
+<img src="docs/telas/inicio.jpg" alt="Tela inicial do Meu Norte no tema escuro" width="300">
+
 ## Instalação
 
 Precisa de Node.js 22 ou superior. Na pasta do projeto:
