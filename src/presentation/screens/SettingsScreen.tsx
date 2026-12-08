@@ -1,79 +1,91 @@
 import Constants from 'expo-constants';
+import { useRouter } from 'expo-router';
+import { Database, HardDriveDownload, Info, Moon, ShieldCheck, Smartphone, Sun } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { THEME_CHOICES, ThemeChoice } from '../../domain/entities/UserPreferences';
-import { AppText, Card, Screen } from '../components/ui';
+import { ThemeChoice } from '../../domain/entities/UserPreferences';
+import { formatDateTime } from '../../shared/utils/dates';
+import { ListGroup, ListItem, Option, Screen, Section, SegmentedControl, Surface, TextField } from '../components/ui';
 import { useApp } from '../hooks/AppProvider';
-import { radius, spacing, TOUCH } from '../theme/tokens';
+import { useFeedback } from '../hooks/Feedback';
+import { useFocusData } from '../hooks/useFocusData';
 
-const THEME_LABELS: Record<ThemeChoice, string> = { system: 'Do aparelho', light: 'Claro', dark: 'Escuro' };
+const THEMES: Option<ThemeChoice>[] = [
+  { value: 'system', label: 'Automático', icon: Smartphone },
+  { value: 'light', label: 'Claro', icon: Sun },
+  { value: 'dark', label: 'Escuro', icon: Moon },
+];
 
 export function SettingsScreen() {
-  const { preferences, savePreferences, colors, container } = useApp();
+  const { preferences, savePreferences, container } = useApp();
+  const { toast } = useFeedback();
+  const router = useRouter();
   const [name, setName] = useState(preferences.userName);
-  const [message, setMessage] = useState('');
+  const { data: backup } = useFocusData(() => container.backup.loadSettings());
 
-  async function save(changes: Parameters<typeof savePreferences>[0]) {
+  async function save(changes: Parameters<typeof savePreferences>[0], message: string) {
     try {
       await savePreferences(changes);
-      setMessage('Preferência salva.');
+      toast(message);
     } catch (error) {
-      setMessage((error as Error).message);
+      toast({ message: (error as Error).message, tone: 'error' });
     }
   }
 
+  const last = [backup?.lastSentAt, backup?.lastExportAt].filter(Boolean).sort().pop();
+  const backupStatus = !backup ? undefined
+    : last ? `Último backup: ${formatDateTime(last)}${backup.intervalDays ? ' · envio automático ligado' : ''}`
+      : 'Nenhum backup feito ainda';
+
   return (
     <Screen>
-      <Card title="Como quer ser chamado">
-        <TextInput
-          value={name}
-          onChangeText={setName}
-          onEndEditing={() => void save({ userName: name })}
-          maxLength={40}
-          placeholder="Seu nome"
-          placeholderTextColor={colors.textMuted}
-          accessibilityLabel="Seu nome"
-          style={[styles.input, { color: colors.text, borderColor: colors.border }]}
+      <Section title="Perfil">
+        <Surface>
+          <TextField
+            label="Como quer ser chamado"
+            value={name}
+            onChangeText={setName}
+            onEndEditing={() => { if (name.trim() !== preferences.userName) void save({ userName: name }, 'Nome salvo'); }}
+            maxLength={40}
+            placeholder="Seu nome"
+            returnKeyType="done"
+            hint="Aparece na saudação do Início."
+          />
+        </Surface>
+      </Section>
+
+      <Section title="Aparência">
+        <SegmentedControl
+          label="Tema"
+          options={THEMES}
+          value={preferences.theme}
+          onChange={(theme) => void save({ theme }, 'Tema alterado')}
         />
-      </Card>
+      </Section>
 
-      <Card title="Tema">
-        <View style={styles.row} accessibilityRole="radiogroup">
-          {THEME_CHOICES.map((choice) => {
-            const selected = preferences.theme === choice;
-            return (
-              <Pressable
-                key={choice}
-                onPress={() => void save({ theme: choice })}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: selected }}
-                style={({ pressed }) => [
-                  styles.option,
-                  { borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.primary : 'transparent', opacity: pressed ? 0.7 : 1 },
-                ]}>
-                <AppText variant="small" style={selected ? { color: colors.onPrimary, fontWeight: '600' } : null}>
-                  {THEME_LABELS[choice]}
-                </AppText>
-              </Pressable>
-            );
-          })}
-        </View>
-      </Card>
+      <Section title="Seus dados">
+        <ListGroup inset={62}>
+          <ListItem
+            icon={HardDriveDownload}
+            iconTone="primary"
+            title="Backup e restauração"
+            subtitle={backupStatus}
+            chevron
+            onPress={() => router.push('/configuracoes/backup')}
+          />
+          <ListItem
+            icon={ShieldCheck}
+            title="Privacidade"
+            subtitle="Seus dados ficam somente neste aparelho. Instalar uma versão nova por cima mantém tudo; desinstalar apaga, então faça backup antes."
+          />
+        </ListGroup>
+      </Section>
 
-      {message ? <AppText muted accessibilityLiveRegion="polite">{message}</AppText> : null}
-
-      <Card title="Sobre">
-        <AppText muted>
-          Meu Norte {Constants.expoConfig?.version} · banco de dados versão {container.schemaVersion}
-        </AppText>
-        <AppText muted>Seus dados ficam somente neste aparelho. Desinstalar o app apaga tudo.</AppText>
-      </Card>
+      <Section title="Sobre">
+        <ListGroup inset={62}>
+          <ListItem icon={Info} title="Versão do app" value={`Meu Norte ${Constants.expoConfig?.version ?? ''}`} />
+          <ListItem icon={Database} title="Banco de dados" value={`versão ${container.schemaVersion}`} />
+        </ListGroup>
+      </Section>
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  input: { minHeight: TOUCH, borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: spacing.md, fontSize: 16 },
-  row: { flexDirection: 'row', gap: spacing.sm },
-  option: { flex: 1, minHeight: TOUCH, borderWidth: 1, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
-});

@@ -1,49 +1,53 @@
-import { Link, Tabs } from 'expo-router';
-import { CalendarDays, HeartHandshake, House, ListChecks, Plus, Settings } from 'lucide-react-native';
-import { Pressable, View } from 'react-native';
+import { Tabs } from 'expo-router';
+import { CalendarDays, House, ListChecks, Plus, Sprout } from 'lucide-react-native';
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../../src/presentation/hooks/AppProvider';
-import { radius, TOUCH } from '../../src/presentation/theme/tokens';
+import { radius, shadow, size } from '../../src/presentation/theme/tokens';
 
 export default function TabsLayout() {
   const { colors } = useApp();
+  const insets = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: colors.card },
-        headerTintColor: colors.text,
-        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
-        tabBarActiveTintColor: colors.primary,
+        // Cada tela das abas mostra o próprio título grande, dentro do conteúdo.
+        headerShown: false,
+        animation: 'fade',
+        tabBarHideOnKeyboard: true,
+        tabBarStyle: {
+          backgroundColor: colors.card,
+          borderTopColor: colors.divider,
+          height: size.tabBar + insets.bottom,
+          paddingTop: 6,
+          paddingBottom: insets.bottom + 6,
+          elevation: 0,
+        },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        tabBarActiveTintColor: colors.primaryText,
         tabBarInactiveTintColor: colors.textMuted,
+        sceneStyle: { backgroundColor: colors.background },
       }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Início',
-          tabBarIcon: ({ color }) => <House color={color} size={22} />,
-          headerRight: () => (
-            <Link href="/configuracoes" asChild>
-              <Pressable accessibilityLabel="Configurações" style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-                <Settings color={colors.text} size={22} />
-              </Pressable>
-            </Link>
-          ),
-        }}
-      />
-      <Tabs.Screen name="tarefas" options={{ title: 'Tarefas', tabBarIcon: ({ color }) => <ListChecks color={color} size={22} /> }} />
+      <Tabs.Screen name="index" options={{ title: 'Início', tabBarIcon: ({ color, focused }) => <House color={color} size={size.icon} strokeWidth={focused ? 2.4 : 2} /> }} />
+      <Tabs.Screen name="tarefas" options={{ title: 'Tarefas', tabBarIcon: ({ color, focused }) => <ListChecks color={color} size={size.icon} strokeWidth={focused ? 2.4 : 2} /> }} />
       <Tabs.Screen
         name="captura"
         options={{
           title: 'Capturar',
-          tabBarIcon: () => (
-            // Destaque visual da captura rápida.
-            <View style={{ width: 40, height: 40, borderRadius: radius.full, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-              <Plus color={colors.onPrimary} size={24} />
+          tabBarAccessibilityLabel: 'Captura rápida',
+          tabBarIcon: ({ focused }) => (
+            // Botão central em destaque: a captura é a ação mais frequente.
+            <View style={[{
+              width: 46, height: 34, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center',
+              backgroundColor: colors.primary, transform: [{ scale: focused ? 1.05 : 1 }],
+            }, shadow.sm]}>
+              <Plus color={colors.onPrimary} size={24} strokeWidth={2.6} />
             </View>
           ),
         }}
       />
-      <Tabs.Screen name="calendario" options={{ title: 'Calendário', tabBarIcon: ({ color }) => <CalendarDays color={color} size={22} /> }} />
-      <Tabs.Screen name="espiritual" options={{ title: 'Espiritual', tabBarIcon: ({ color }) => <HeartHandshake color={color} size={22} /> }} />
+      <Tabs.Screen name="calendario" options={{ title: 'Agenda', tabBarIcon: ({ color, focused }) => <CalendarDays color={color} size={size.icon} strokeWidth={focused ? 2.4 : 2} /> }} />
+      <Tabs.Screen name="espiritual" options={{ title: 'Espiritual', tabBarIcon: ({ color, focused }) => <Sprout color={color} size={size.icon} strokeWidth={focused ? 2.4 : 2} /> }} />
     </Tabs>
   );
 }
