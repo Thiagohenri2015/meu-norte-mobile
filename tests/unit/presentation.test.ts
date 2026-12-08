@@ -27,10 +27,26 @@ describe('saudação e data', () => {
 
 describe('contraste dos temas', () => {
   const check = (palette: Palette) => {
-    for (const text of [palette.text, palette.textMuted, palette.successText, palette.warningText]) {
+    for (const text of [palette.text, palette.textMuted, palette.successText, palette.warningText, palette.primaryText, palette.dangerText]) {
       expect(contrast(text, palette.card)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(text, palette.background)).toBeGreaterThanOrEqual(4.5);
     }
+    // Texto sobre os fundos suaves (selos, faixas, chips selecionados).
+    expect(contrast(palette.primaryText, palette.primarySoft)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(palette.successText, palette.successSoft)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(palette.warningText, palette.warningSoft)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(palette.dangerText, palette.dangerSoft)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(palette.text, palette.fill)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(palette.textMuted, palette.fill)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(palette.onPrimary, palette.primary)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(palette.onInverse, palette.inverse)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(palette.inversePrimary, palette.inverse)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(palette.inverseSuccess, palette.inverse)).toBeGreaterThanOrEqual(3);
+    expect(contrast(palette.inverseDanger, palette.inverse)).toBeGreaterThanOrEqual(3);
+    expect(contrast(palette.onAccent, palette.success)).toBeGreaterThanOrEqual(3);
+    expect(contrast(palette.onAccent, palette.primary)).toBeGreaterThanOrEqual(3);
+    // Texto de apoio menos importante: pelo menos 3:1 (nível AA para texto grande e elementos gráficos).
+    expect(contrast(palette.textFaint, palette.card)).toBeGreaterThanOrEqual(3);
   };
   it('tema claro é legível', () => check(light));
   it('tema escuro é legível', () => check(dark));

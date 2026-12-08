@@ -3,19 +3,36 @@
     "name": "Meu Norte",
     "slug": "meu-norte",
     "scheme": "meunorte",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon-512.png",
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "br.com.meunorte.app",
-      "versionCode": 1,
       "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/maskable-512.png",
         "backgroundColor": "#4169E1"
       }
     },
-    "plugins": ["expo-router", "expo-sqlite"]
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-status-bar",
+      "expo-sharing",
+      "expo-mail-composer",
+      "expo-background-task",
+      "@react-native-community/datetimepicker"
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "f9dcc71d-ef00-48be-8429-297da60e1c83"
+      }
+    }
   }
 }

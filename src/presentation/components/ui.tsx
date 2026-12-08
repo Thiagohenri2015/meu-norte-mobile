@@ -1,34 +1,13 @@
-import { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, TextProps, View } from 'react-native';
-import { useApp } from '../hooks/AppProvider';
-import { font, radius, spacing } from '../theme/tokens';
-
-export function Screen({ children }: { children: ReactNode }) {
-  const { colors } = useApp();
-  return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
-      {children}
-    </ScrollView>
-  );
-}
-
-export function Card({ title, children }: { title?: string; children: ReactNode }) {
-  const { colors } = useApp();
-  return (
-    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-      {title ? <AppText variant="title" accessibilityRole="header">{title}</AppText> : null}
-      {children}
-    </View>
-  );
-}
-
-export function AppText({ variant = 'body', muted, style, ...props }: TextProps & { variant?: keyof typeof font; muted?: boolean }) {
-  const { colors } = useApp();
-  const weight = variant === 'title' || variant === 'large' ? '600' : '400';
-  return <Text {...props} style={[{ color: muted ? colors.textMuted : colors.text, fontSize: font[variant], fontWeight: weight }, style]} />;
-}
-
-const styles = StyleSheet.create({
-  screen: { padding: spacing.lg, gap: spacing.md },
-  card: { padding: spacing.lg, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, gap: spacing.md },
-});
+// Ponto único de importação da biblioteca de componentes do Meu Norte.
+export { BottomSheet, ConfirmationDialog, type DialogAction } from './BottomSheet';
+export { Button, Fab, IconButton, TextLink, type ButtonKind } from './Buttons';
+export { Badge, DateBadge, Dot, PriorityIndicator, priorityColor, ProgressBar, type Tone } from './Indicators';
+export {
+  BareInput, Chips, DateField, openDatePicker, openTimePicker, PickerRow, SearchInput, SegmentedControl, TextField, TimeField,
+  type Option,
+} from './Inputs';
+export { Divider, ListGroup, ListItem, Screen, ScreenHeader, Section, SectionHeader, Surface } from './Layout';
+export { Banner, EmptyState, FadeIn, InlineMessage, Loading } from './States';
+export { Checkbox, TaskItem, taskSubtitle } from './TaskItem';
+export { AppText, type TextTone } from './Text';
+export { Touchable } from './Touchable';
