@@ -22,7 +22,8 @@
       "expo-sharing",
       "expo-mail-composer",
       "expo-background-task",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "./plugins/withWorkManagerKeepRules"
     ],
     "extra": {
       "router": {
