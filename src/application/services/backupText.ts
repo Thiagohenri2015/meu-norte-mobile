@@ -4,7 +4,7 @@
  */
 import { BACKUP_APP_ID, BACKUP_FORMAT_VERSION, BACKUP_TABLES, BackupPayload, BackupRow, BackupTable } from '../../domain/entities/Backup';
 import { describeRecurrence, Frequency } from '../../domain/entities/Recurrence';
-import { GOAL_STATUS_LABELS, GoalStatus, PRAYER_STATUS_LABELS, PrayerStatus } from '../../domain/entities/Spiritual';
+import { GOAL_STATUS_LABELS, GoalStatus, PRAYER_STATUS_LABELS, PrayerStatus, readingReference } from '../../domain/entities/Spiritual';
 import { KIND_LABELS, Priority, PRIORITY_LABELS, TaskKind } from '../../domain/entities/Task';
 import { formatDate, formatDateTime } from '../../shared/utils/dates';
 
@@ -79,7 +79,10 @@ function prayersText(rows: BackupRow[], events: BackupRow[]): string {
 function readingsText(rows: BackupRow[]): string {
   if (!rows.length) return 'Nenhuma.\n';
   return rows.map((r) => {
-    const ref = `${s(r.book)} ${s(r.chapter)}${r.verses ? `:${s(r.verses)}` : ''}`;
+    const ref = readingReference({
+      book: s(r.book), chapter: Number(r.chapter), verses: s(r.verses),
+      chapterEnd: r.chapter_end == null ? null : Number(r.chapter_end), wholeBook: r.whole_book === 1,
+    });
     const info: string[] = [];
     if (r.scheduled_date) info.push(`marcada para ${formatDate(s(r.scheduled_date))}`);
     if (r.read_at) info.push(`lida em ${formatDateTime(s(r.read_at))}`);

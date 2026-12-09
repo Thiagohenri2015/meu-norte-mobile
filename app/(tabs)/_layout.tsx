@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { CalendarDays, House, ListChecks, Plus, Sprout } from 'lucide-react-native';
+import { CalendarDays, HandsFolded, House, ListChecks, Plus } from 'lucide-react-native';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../../src/presentation/hooks/AppProvider';
@@ -47,7 +47,7 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen name="calendario" options={{ title: 'Agenda', tabBarIcon: ({ color, focused }) => <CalendarDays color={color} size={size.icon} strokeWidth={focused ? 2.4 : 2} /> }} />
-      <Tabs.Screen name="espiritual" options={{ title: 'Espiritual', tabBarIcon: ({ color, focused }) => <Sprout color={color} size={size.icon} strokeWidth={focused ? 2.4 : 2} /> }} />
+      <Tabs.Screen name="espiritual" options={{ title: 'Espiritual', tabBarIcon: ({ color, focused }) => <HandsFolded color={color} size={size.icon} strokeWidth={focused ? 2.4 : 2} /> }} />
     </Tabs>
   );
 }

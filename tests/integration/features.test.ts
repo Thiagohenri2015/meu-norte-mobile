@@ -1,3 +1,4 @@
+import { readingReference } from '../../src/domain/entities/Spiritual';
 import { testContainer } from '../helpers/container';
 
 const task = (extra: object = {}) => ({
@@ -93,13 +94,34 @@ describe('espiritual', () => {
     expect(updated).toMatchObject({ prayedCount: 2, status: 'answered', answeredAt: '2026-12-08' });
   });
 
+  it('leitura de intervalo de capítulos e do livro inteiro', async () => {
+    const { container: { spiritual } } = await testContainer();
+    const base = { verses: '', scheduledDate: null, readAt: null, reflection: '' };
+    await spiritual.saveReading({ ...base, book: 'Gênesis', chapter: 1, chapterEnd: 3, wholeBook: false, verses: '1-5' });
+    await spiritual.saveReading({ ...base, book: 'Rute', chapter: 7, chapterEnd: 9, wholeBook: true });
+    await spiritual.saveReading({ ...base, book: 'Salmos', chapter: 23, chapterEnd: 23, wholeBook: false });
+    const readings = await spiritual.readings();
+    const genesis = readings.find((r) => r.book === 'Gênesis')!;
+    const rute = readings.find((r) => r.book === 'Rute')!;
+    const salmos = readings.find((r) => r.book === 'Salmos')!;
+    // Intervalo descarta versículos; livro inteiro zera capítulos; início = fim vira capítulo único.
+    expect(genesis).toMatchObject({ chapter: 1, chapterEnd: 3, wholeBook: false, verses: '' });
+    expect(rute).toMatchObject({ chapter: 1, chapterEnd: null, wholeBook: true });
+    expect(salmos).toMatchObject({ chapter: 23, chapterEnd: null, wholeBook: false });
+    expect(readingReference(genesis)).toBe('Gênesis 1–3');
+    expect(readingReference(rute)).toBe('Rute (livro inteiro)');
+    expect(readingReference({ ...salmos, verses: '1-6' })).toBe('Salmos 23:1-6');
+    await expect(spiritual.saveReading({ ...base, book: 'Atos', chapter: 5, chapterEnd: 2, wholeBook: false })).rejects.toThrow('depois do inicial');
+    await expect(spiritual.saveReading({ ...base, book: 'Atos', chapter: 5, chapterEnd: 0, wholeBook: false })).rejects.toThrow('até qual capítulo');
+  });
+
   it('leituras, objetivos e diário', async () => {
     const { container: { spiritual } } = await testContainer();
-    await spiritual.saveReading({ book: 'Salmos', chapter: 23, verses: '', scheduledDate: '2026-12-08', readAt: null, reflection: '' });
+    await spiritual.saveReading({ book: 'Salmos', chapter: 23, chapterEnd: null, wholeBook: false, verses: '', scheduledDate: '2026-12-08', readAt: null, reflection: '' });
     const [r] = await spiritual.readings();
     await spiritual.toggleRead(r!.id);
     expect((await spiritual.getReading(r!.id))?.readAt).toBeTruthy();
-    await expect(spiritual.saveReading({ book: 'Salmos', chapter: 0, verses: '', scheduledDate: null, readAt: null, reflection: '' })).rejects.toThrow('Capítulo');
+    await expect(spiritual.saveReading({ book: 'Salmos', chapter: 0, chapterEnd: null, wholeBook: false, verses: '', scheduledDate: null, readAt: null, reflection: '' })).rejects.toThrow('Capítulo');
     await spiritual.saveGoal({ title: 'Ler a Bíblia', description: '', status: 'active', targetDate: '2027-12-31' });
     await spiritual.saveJournal({ entryDate: '2026-12-08', title: '', content: 'Dia abençoado' });
     expect(await spiritual.goals()).toHaveLength(1);
