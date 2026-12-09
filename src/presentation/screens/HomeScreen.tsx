@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { BookOpen, CalendarCheck, HandHeart, HardDriveDownload, NotebookPen, Plus, Settings, Sparkles } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 import { AgendaItem } from '../../application/use-cases/tasks';
+import { readingReference } from '../../domain/entities/Spiritual';
 import { daysBetween, formatDateTime, relativeDay, toISODate } from '../../shared/utils/dates';
 import { greeting, longDate } from '../../shared/utils/greeting';
 import {
@@ -122,7 +123,7 @@ export function HomeScreen() {
               icon={BookOpen}
               iconTone="primary"
               title={data.spiritual.nextReading
-                ? `${data.spiritual.nextReading.book} ${data.spiritual.nextReading.chapter}${data.spiritual.nextReading.verses ? `:${data.spiritual.nextReading.verses}` : ''}`
+                ? readingReference(data.spiritual.nextReading)
                 : 'Leitura bíblica'}
               subtitle={data.spiritual.nextReading
                 ? `Próxima leitura · ${relativeDay(data.spiritual.nextReading.scheduledDate!, today).toLowerCase()}`

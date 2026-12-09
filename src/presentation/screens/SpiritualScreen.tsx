@@ -3,7 +3,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { BookOpen, Check, CircleCheck, Feather, HandHeart, Target } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { BibleReading, GOAL_STATUS_LABELS, PRAYER_STATUS_LABELS, PrayerSummary, SpiritualGoal } from '../../domain/entities/Spiritual';
+import { BibleReading, GOAL_STATUS_LABELS, PRAYER_STATUS_LABELS, PrayerSummary, readingReference, SpiritualGoal } from '../../domain/entities/Spiritual';
 import { formatDate, formatDateTime, relativeDay, toISODate } from '../../shared/utils/dates';
 import { firstLine } from '../../shared/utils/text';
 import {
@@ -153,7 +153,7 @@ function Readings({ items, today, onOpen, onToggle }: { items: BibleReading[]; t
   const toRead = items.filter((r) => !r.readAt);
   const read = items.filter((r) => r.readAt);
   const row = (r: BibleReading) => {
-    const name = `${r.book} ${r.chapter}${r.verses ? `:${r.verses}` : ''}`;
+    const name = readingReference(r);
     const late = !r.readAt && r.scheduledDate !== null && r.scheduledDate < today;
     const meta = r.readAt ? `Lida em ${formatDateTime(r.readAt)}` : r.scheduledDate ? `Para ${relativeDay(r.scheduledDate, today).toLowerCase()}` : 'Sem data';
     return (

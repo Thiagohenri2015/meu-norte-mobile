@@ -16,9 +16,9 @@ export class SpiritualRepository implements ISpiritualRepository {
       id: 'id', title: 'title', description: 'description', status: 'status', answeredAt: 'answered_at', ...AUDIT,
     });
     this.readingTable = new Table<BibleReading>(db, 'bible_readings', {
-      id: 'id', book: 'book', chapter: 'chapter', verses: 'verses', scheduledDate: 'scheduled_date',
-      readAt: 'read_at', reflection: 'reflection', ...AUDIT,
-    });
+      id: 'id', book: 'book', chapter: 'chapter', chapterEnd: 'chapter_end', wholeBook: 'whole_book', verses: 'verses',
+      scheduledDate: 'scheduled_date', readAt: 'read_at', reflection: 'reflection', ...AUDIT,
+    }, ['wholeBook']);
     this.goalTable = new Table<SpiritualGoal>(db, 'spiritual_goals', {
       id: 'id', title: 'title', description: 'description', status: 'status', targetDate: 'target_date', ...AUDIT,
     });

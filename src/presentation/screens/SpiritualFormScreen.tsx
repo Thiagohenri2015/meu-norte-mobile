@@ -13,6 +13,15 @@ import { radius, spacing } from '../theme/tokens';
 import type { SpiritualSection } from './SpiritualScreen';
 
 const PRAYER_OPTIONS = (Object.keys(PRAYER_STATUS_LABELS) as PrayerStatus[]).map((value) => ({ value, label: PRAYER_STATUS_LABELS[value] }));
+/** Quanto ler: um capítulo, um intervalo de capítulos ou o livro inteiro. */
+type ReadingScope = 'chapter' | 'range' | 'book';
+const SCOPE_OPTIONS: { value: ReadingScope; label: string }[] = [
+  { value: 'chapter', label: 'Capítulo' },
+  { value: 'range', label: 'Intervalo' },
+  { value: 'book', label: 'Livro inteiro' },
+];
+const digits = (v: string) => v.replace(/\D/g, '');
+
 const GOAL_OPTIONS = (Object.keys(GOAL_STATUS_LABELS) as GoalStatus[]).map((value) => ({ value, label: GOAL_STATUS_LABELS[value] }));
 
 /** Moldura comum: título, salvar no rodapé (ao alcance do polegar), excluir no cabeçalho. */
@@ -99,7 +108,9 @@ function ReadingForm({ id }: { id?: string }) {
   const s = container.spiritual;
   const today = toISODate(new Date());
   const [book, setBook] = useState('');
+  const [scope, setScope] = useState<ReadingScope>('chapter');
   const [chapter, setChapter] = useState('');
+  const [chapterEnd, setChapterEnd] = useState('');
   const [verses, setVerses] = useState('');
   const [date, setDate] = useState<string | null>(id ? null : today);
   const [readAt, setReadAt] = useState<string | null>(null);
@@ -109,18 +120,40 @@ function ReadingForm({ id }: { id?: string }) {
     if (!id) return;
     void s.getReading(id).then((r) => {
       if (!r) return setError('Esta leitura não existe mais.');
-      setBook(r.book); setChapter(String(r.chapter)); setVerses(r.verses); setDate(r.scheduledDate); setReadAt(r.readAt); setReflection(r.reflection);
+      setBook(r.book); setChapter(String(r.chapter)); setVerses(r.verses);
+      setScope(r.wholeBook ? 'book' : r.chapterEnd !== null ? 'range' : 'chapter');
+      setChapterEnd(r.chapterEnd !== null ? String(r.chapterEnd) : ''); setDate(r.scheduledDate); setReadAt(r.readAt); setReflection(r.reflection);
     });
   }, [id, s]);
   return (
     <FormShell title={id ? 'Leitura' : 'Nova leitura'} isNew={!id} error={error} savedMessage="Leitura salva"
-      onSave={() => s.saveReading({ book, chapter: Number(chapter) || 0, verses, scheduledDate: date, readAt, reflection }, id)}
+      onSave={() => s.saveReading({
+        book,
+        chapter: scope === 'book' ? 1 : Number(chapter) || 0,
+        // No intervalo, o final vazio é tratado como "falta preencher" (0 → erro de validação).
+        chapterEnd: scope === 'range' ? Number(chapterEnd) || 0 : null,
+        wholeBook: scope === 'book',
+        verses: scope === 'chapter' ? verses : '',
+        scheduledDate: date, readAt, reflection,
+      }, id)}
       onDelete={() => s.deleteReading(id!)}>
       <TextField label="Livro" value={book} onChangeText={setBook} placeholder="Ex.: Salmos" autoFocus={!id} />
-      <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-        <View style={{ flex: 1 }}><TextField label="Capítulo" value={chapter} onChangeText={(v) => setChapter(v.replace(/\D/g, ''))} keyboardType="number-pad" maxLength={3} placeholder="23" /></View>
-        <View style={{ flex: 1 }}><TextField label="Versículos (opcional)" value={verses} onChangeText={setVerses} placeholder="Ex.: 1-6" /></View>
-      </View>
+      <SegmentedControl label="O que ler" options={SCOPE_OPTIONS} value={scope} onChange={setScope} />
+      {scope === 'chapter' ? (
+        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+          <View style={{ flex: 1 }}><TextField label="Capítulo" value={chapter} onChangeText={(v) => setChapter(digits(v))} keyboardType="number-pad" maxLength={3} placeholder="23" /></View>
+          <View style={{ flex: 1 }}><TextField label="Versículos (opcional)" value={verses} onChangeText={setVerses} placeholder="Ex.: 1-6" /></View>
+        </View>
+      ) : null}
+      {scope === 'range' ? (
+        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+          <View style={{ flex: 1 }}><TextField label="Do capítulo" value={chapter} onChangeText={(v) => setChapter(digits(v))} keyboardType="number-pad" maxLength={3} placeholder="1" /></View>
+          <View style={{ flex: 1 }}><TextField label="Até o capítulo" value={chapterEnd} onChangeText={(v) => setChapterEnd(digits(v))} keyboardType="number-pad" maxLength={3} placeholder="3" /></View>
+        </View>
+      ) : null}
+      {scope === 'book' ? (
+        <AppText variant="caption" muted>{book.trim() ? `Todo o livro de ${book.trim()}.` : 'Escreva o livro acima.'}</AppText>
+      ) : null}
       <ListGroup inset={52}>
         <DateField label="Ler em" value={date} onChange={setDate} today={today} icon={CalendarDays} />
       </ListGroup>

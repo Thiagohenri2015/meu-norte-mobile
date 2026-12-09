@@ -8,6 +8,8 @@ import { SettingsRepository } from '../../src/infrastructure/database/repositori
 import { openTestDatabase } from '../helpers/nodeDatabase';
 
 const NOW = '2026-12-07T12:00:00.000Z';
+/** Versão atual do esquema; os testes simulam uma migração futura logo depois dela. */
+const LATEST = MIGRATIONS[MIGRATIONS.length - 1]!.version;
 
 async function fresh() {
   const database = openTestDatabase();
@@ -37,8 +39,8 @@ describe('migrações', () => {
     first.close();
 
     const second = openTestDatabase(path);
-    const next = [...MIGRATIONS, { version: 2, sql: "ALTER TABLE tasks ADD COLUMN extra TEXT NOT NULL DEFAULT ''" }];
-    expect(await migrate(second.db, next)).toBe(2);
+    const next = [...MIGRATIONS, { version: LATEST + 1, sql: "ALTER TABLE tasks ADD COLUMN extra TEXT NOT NULL DEFAULT ''" }];
+    expect(await migrate(second.db, next)).toBe(LATEST + 1);
     expect(await second.db.all('SELECT id, extra FROM tasks')).toEqual([{ id: 't1', extra: '' }]);
     second.close();
     rmSync(dir, { recursive: true, force: true });
@@ -46,10 +48,10 @@ describe('migrações', () => {
 
   it('uma migração com erro não deixa nada pela metade', async () => {
     const { db } = await fresh();
-    const broken = [...MIGRATIONS, { version: 2, sql: 'CREATE TABLE parcial (id TEXT); SELECT * FROM nao_existe;' }];
+    const broken = [...MIGRATIONS, { version: LATEST + 1, sql: 'CREATE TABLE parcial (id TEXT); SELECT * FROM nao_existe;' }];
     await expect(migrate(db, broken)).rejects.toThrow('nao_existe');
     expect(await db.all("SELECT name FROM sqlite_master WHERE name = 'parcial'")).toEqual([]);
-    expect(await db.all('PRAGMA user_version')).toEqual([{ user_version: 1 }]);
+    expect(await db.all('PRAGMA user_version')).toEqual([{ user_version: LATEST }]);
   });
 
   it('recusam um banco criado por versão mais nova', async () => {

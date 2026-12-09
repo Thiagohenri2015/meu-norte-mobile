@@ -15,7 +15,7 @@ import { Touchable } from './Touchable';
 /**
  * Moldura de toda tela: rolagem, teclado, áreas seguras, botão + e barra de ação fixa.
  * - `title`: título grande dentro do conteúdo (telas das abas, que não têm cabeçalho nativo).
- * - `inTabs`: a tela fica acima da barra de abas.
+ * - `inTabs`: a tela fica acima da barra de abas e, sem cabeçalho nativo, começa abaixo da barra de status.
  * - `footer`: barra fixa no rodapé (ex.: Salvar), que sobe junto com o teclado.
  */
 export function Screen({ children, title, subtitle, headerRight, inTabs, fab, footer, onRefresh, contentStyle }: {
@@ -36,6 +36,8 @@ export function Screen({ children, title, subtitle, headerRight, inTabs, fab, fo
   const [top, setTop] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const bottomInset = inTabs ? 0 : insets.bottom;
+  // Telas das abas não têm cabeçalho nativo: o conteúdo começa abaixo da barra de status.
+  const underStatusBar = Boolean(title) || Boolean(inTabs);
 
   // O aviso flutuante aparece acima da barra de abas, do botão + e da barra de ação desta tela.
   const hasFab = Boolean(fab);
@@ -62,7 +64,7 @@ export function Screen({ children, title, subtitle, headerRight, inTabs, fab, fo
         refreshControl={refresh ? <RefreshControl refreshing={refreshing} onRefresh={refresh} colors={[colors.primary]} progressBackgroundColor={colors.card} /> : undefined}
         contentContainerStyle={[
           styles.content,
-          { paddingTop: title ? insets.top + spacing.lg : spacing.lg },
+          { paddingTop: underStatusBar ? insets.top + spacing.lg : spacing.lg },
           { paddingBottom: (fab ? size.fab + spacing.xxxl : spacing.xxxl) + (footer ? 0 : bottomInset) },
           contentStyle,
         ]}>
@@ -76,7 +78,7 @@ export function Screen({ children, title, subtitle, headerRight, inTabs, fab, fo
       ) : null}
       {fab ? <View style={[styles.fab, { bottom: bottomInset + spacing.lg }]}>{fab}</View> : null}
       {/* Nas abas não há cabeçalho: uma faixa da cor do fundo evita o conteúdo passar sob a barra de status. */}
-      {title ? <View pointerEvents="none" style={[styles.statusScrim, { height: insets.top, backgroundColor: colors.background }]} /> : null}
+      {underStatusBar ? <View pointerEvents="none" style={[styles.statusScrim, { height: insets.top, backgroundColor: colors.background }]} /> : null}
       </View>
     </KeyboardAvoidingView>
   );
@@ -87,7 +89,7 @@ export function ScreenHeader({ title, subtitle, right, overline }: { title: stri
   return (
     <View style={styles.header}>
       <View style={{ flex: 1, gap: spacing.xxs }}>
-        {overline ? <AppText variant="caption" muted>{overline}</AppText> : null}
+        {overline ? <AppText variant="item" muted>{overline}</AppText> : null}
         <AppText variant="title" accessibilityRole="header">{title}</AppText>
         {subtitle ? <AppText variant="caption" muted>{subtitle}</AppText> : null}
       </View>
